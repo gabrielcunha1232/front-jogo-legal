@@ -4,7 +4,6 @@ import type { EstadoJogadorDTO, EventoMensagem, FaseDoJogo, PoderExecutivo } fro
 export const NOMES = ['Ana', 'Bruno', 'Carla', 'Davi', 'Elis', 'Fábio', 'Gabi']
 export const IDS = NOMES.map((_, i) => `00000000-0000-0000-0000-00000000000${i}`)
 export const PRESIDENTE = IDS[0]
-export const CHANCELER = IDS[2]
 export const CODIGO_DEMO = 'DEMO7'
 
 const FASCISTAS = [IDS[1], IDS[4]]
@@ -20,7 +19,11 @@ export const PODERES_DEMO: Exclude<PoderExecutivo, 'NENHUM'>[] = [
   'INVESTIGAR_LEALDADE', 'ELEICAO_ESPECIAL', 'ESPIAR_BARALHO', 'EXECUCAO',
 ]
 
-export function montarEstado(fase: FaseDoJogo, meuId: string, poder: PoderExecutivo): EstadoJogadorDTO {
+/** `rodada` gira a presidência pela mesa (pula o executado); o chanceler é quem senta duas cadeiras depois. */
+export function montarEstado(fase: FaseDoJogo, meuId: string, poder: PoderExecutivo, rodada = 0): EstadoJogadorDTO {
+  const vivos = IDS.filter((_, i) => i !== EXECUTADO)
+  const PRESIDENTE = vivos[rodada % vivos.length]
+  const CHANCELER = vivos[(rodada + 2) % vivos.length]
   const iniciou = fase !== 'AGUARDANDO_JOGADORES'
   const souFascistaComum = FASCISTAS.includes(meuId)
   const temChanceler = !['AGUARDANDO_JOGADORES', 'ELEICAO_NOMEACAO'].includes(fase)

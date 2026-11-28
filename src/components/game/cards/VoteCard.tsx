@@ -7,8 +7,8 @@ export function VoteCard({ voto, tamanho = 'g' }: { voto: Voto; tamanho?: Tamanh
   return (
     <div className={`retro-box flex flex-col items-center justify-center gap-2 ${TAMANHO[tamanho]}
       ${sim ? 'bg-paper text-ink' : 'bg-ink text-paper outline-3 outline-paper -outline-offset-8'}`}>
-      <span className="font-display text-4xl sm:text-5xl">{sim ? 'JA!' : 'NEIN'}</span>
-      <span className="text-xs font-bold uppercase tracking-widest">{sim ? 'sim' : 'não'}</span>
+      <span className="font-display text-2xl sm:text-5xl">{sim ? 'JA!' : 'NEIN'}</span>
+      <span className="text-[10px] font-bold uppercase tracking-widest sm:text-xs">{sim ? 'sim' : 'não'}</span>
     </div>
   )
 }

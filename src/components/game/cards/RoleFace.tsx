@@ -18,8 +18,8 @@ export function RoleFace({ faccao, hitler, tamanho = 'g' }: { faccao: Faccao; hi
             ? <><polygon points="20,5 36,34 4,34" fill="currentColor" /><circle cx="20" cy="25" r="4" fill="var(--color-fascista)" /></>
             : <polygon points="20,5 36,34 4,34" fill="none" stroke="currentColor" strokeWidth="5" />}
       </svg>
-      <span className={`font-display ${tamanho === 'p' ? 'text-[9px]' : 'text-xl sm:text-2xl'}`}>{nome}</span>
-      {tamanho !== 'p' && <span className="text-[10px] uppercase">{lema}</span>}
+      <span className={`font-display ${tamanho === 'p' ? 'text-[9px]' : 'text-sm sm:text-2xl'}`}>{nome}</span>
+      {tamanho !== 'p' && <span className="hidden text-[10px] uppercase sm:block">{lema}</span>}
     </div>
   )
 }

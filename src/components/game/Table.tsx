@@ -23,7 +23,7 @@ export function Table({
   extraTopo?: ReactNode
 }) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-7xl px-4 py-6">
       <TableHeader codigo={codigo} fase={estado?.fase} status={status} aoSair={aoSair} extra={extraTopo} />
 
       {!estado ? <WaitingPanel>Sincronizando com a mesa</WaitingPanel>

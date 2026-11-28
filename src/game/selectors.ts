@@ -35,6 +35,26 @@ export function alvosDePoder(estado: EstadoJogadorDTO): JogadorDTO[] {
   return estado.jogadores.filter((j) => j.vivo && j.id !== estado.presidenteId)
 }
 
+/** Quem precisa agir agora (para destacar as cadeiras na mesa). */
+export function quemAge(estado: EstadoJogadorDTO): Set<UUID> {
+  const pres = estado.presidenteId
+  switch (estado.fase) {
+    case 'ELEICAO_NOMEACAO':
+    case 'SESSAO_LEGISLATIVA_PRESIDENTE':
+    case 'DECISAO_VETO_PRESIDENTE':
+    case 'ACAO_EXECUTIVA':
+      return new Set(pres ? [pres] : [])
+    case 'SESSAO_LEGISLATIVA_CHANCELER':
+      return new Set(estado.chancelerId ? [estado.chancelerId] : [])
+    case 'ELEICAO_VOTACAO':
+      return new Set(estado.jogadores.filter((j) => j.vivo && !j.jaVotou).map((j) => j.id))
+    case 'AGUARDANDO_JOGADORES':
+      return new Set([estado.anfitriaoId])
+    default:
+      return new Set()
+  }
+}
+
 /** Casas da trilha fascista com poder, conforme o nº de jogadores (espelha Tabuleiro.poderDaCasaFascista). */
 export function poderesDaTrilhaFascista(totalJogadores: number) {
   if (totalJogadores <= 6) return [null, null, 'ESPIAR_BARALHO', 'EXECUCAO', 'EXECUCAO', null] as const

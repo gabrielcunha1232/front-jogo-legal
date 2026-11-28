@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import type { GameSocket } from '../api/socket'
 import type { FaseDoJogo, PoderExecutivo } from '../api/types'
 import { useGame } from '../store/game'
-import { LOG_DEMO, PRESIDENTE, montarEstado } from './fixtures'
-import { GATILHOS } from './gatilhos'
+import { IDS, LOG_DEMO, montarEstado } from './fixtures'
+import { ACAO_PASSAR_PRESIDENCIA, ACAO_REVELAR_VOTOS, GATILHOS, votosRevelados } from './gatilhos'
 
 /**
  * Alimenta a store do jogo com dados falsos, no lugar do socket.
@@ -11,9 +11,11 @@ import { GATILHOS } from './gatilhos'
  */
 export function useDemoGame() {
   const [fase, setFase] = useState<FaseDoJogo>('ELEICAO_NOMEACAO')
-  const [meuId, setMeuId] = useState(PRESIDENTE)
+  // começa como espectador (Davi) para a mesa aparecer; troque para Ana para ver o palco do presidente
+  const [meuId, setMeuId] = useState(IDS[3])
   const [poder, setPoder] = useState<PoderExecutivo>('EXECUCAO')
-  const estado = useMemo(() => montarEstado(fase, meuId, poder), [fase, meuId, poder])
+  const [rodada, setRodada] = useState(0)
+  const estado = useMemo(() => montarEstado(fase, meuId, poder, rodada), [fase, meuId, poder, rodada])
 
   useEffect(() => {
     const g = useGame.getState()
@@ -39,6 +41,12 @@ export function useDemoGame() {
   }, [estado, fase])
 
   const disparar = (nome: string) => {
+    if (nome === ACAO_PASSAR_PRESIDENCIA) return setRodada((r) => r + 1)
+    if (nome === ACAO_REVELAR_VOTOS) {
+      // a revelação acontece quando a votação termina: evento + mudança de fase
+      useGame.getState().receberEvento(votosRevelados(), false)
+      return setFase('SESSAO_LEGISLATIVA_PRESIDENTE')
+    }
     const g = GATILHOS[nome]
     if (g) useGame.getState().receberEvento(g.evento, g.privado)
   }

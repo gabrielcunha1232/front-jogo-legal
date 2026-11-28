@@ -62,7 +62,7 @@ export function CardChoice({
 
   return (
     <div className="flex flex-col items-center gap-8">
-      <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
+      <div className="flex flex-wrap justify-center gap-3 sm:gap-6">
         {faces.map((face, i) => (
           <div key={i} className={classeDaCarta(i)} style={!saindo ? { animationDelay: `${i * 140}ms` } : undefined}>
             <button

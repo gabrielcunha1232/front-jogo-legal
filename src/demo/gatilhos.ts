@@ -1,6 +1,15 @@
 import type { EventoMensagem } from '../api/types'
 import { IDS, PRESIDENTE } from './fixtures'
 
+/** Gatilhos que mudam o estado (não são só eventos). */
+export const ACAO_PASSAR_PRESIDENCIA = 'Mesa: passar a presidência'
+export const ACAO_REVELAR_VOTOS = 'Mesa: revelar votos'
+
+export const votosRevelados = (): EventoMensagem => ({
+  tipo: 'VotosRevelados',
+  dados: { votos: Object.fromEntries(IDS.slice(0, 6).map((id, i) => [id, i % 3 === 0 ? 'NAO' : 'SIM'])), aprovada: true },
+})
+
 /** Eventos que a demo pode disparar "ao vivo" para ver cada animação. */
 export const GATILHOS: Record<string, { evento: EventoMensagem; privado: boolean }> = {
   'Papel secreto (envelope)': {

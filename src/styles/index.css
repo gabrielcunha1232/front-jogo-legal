@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/*
+ * FLAT DESIGN RETRO
+ * - paleta curta, cores chapadas, sem gradientes nem blur
+ * - bordas grossas em tinta + sombra deslocada "dura" (impressão offset)
+ * - tipografia de cartaz (Bungee) + máquina de escrever (Space Mono)
+ */
+@theme {
+  --color-paper: #f3e9d2;
+  --color-paper-dark: #e6d6b0;
+  --color-ink: #1d1a16;
+  --color-ink-soft: #4a433a;
+
+  --color-liberal: #2f6f8f;
+  --color-liberal-light: #a9cddd;
+  --color-fascista: #c2412d;
+  --color-fascista-light: #f2b19e;
+  --color-mustard: #e3a72f;
+  --color-olive: #5b6b3a;
+
+  --font-display: "Bungee", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --shadow-hard-sm: 2px 2px 0 0 var(--color-ink);
+  --shadow-hard: 4px 4px 0 0 var(--color-ink);
+  --shadow-hard-lg: 8px 8px 0 0 var(--color-ink);
+
+  --animate-pop: pop 180ms steps(3) both;
+  --animate-blink: blink 1s steps(2) infinite;
+
+  @keyframes pop {
+    from { transform: translate(4px, 4px); box-shadow: none; }
+    to { transform: translate(0, 0); }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+}
+
+@utility retro-box {
+  border: 3px solid var(--color-ink);
+  box-shadow: var(--shadow-hard);
+}
+
+/* botão que "afunda" ao clicar, apagando a sombra */
+@utility retro-press {
+  transition: transform 60ms steps(1), box-shadow 60ms steps(1);
+  &:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--color-ink); }
+  &:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: none; }
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body {
+    @apply bg-paper text-ink font-mono antialiased;
+    /* retícula de pontos: textura de papel impresso, ainda "flat" */
+    background-image: radial-gradient(var(--color-paper-dark) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+    min-height: 100dvh;
+  }
+  :focus-visible { outline: 3px dashed var(--color-mustard); outline-offset: 3px; }
+  ::selection { background: var(--color-mustard); color: var(--color-ink); }
+}

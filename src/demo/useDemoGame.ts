@@ -3,6 +3,7 @@ import type { GameSocket } from '../api/socket'
 import type { FaseDoJogo, PoderExecutivo } from '../api/types'
 import { useGame } from '../store/game'
 import { LOG_DEMO, PRESIDENTE, montarEstado } from './fixtures'
+import { GATILHOS } from './gatilhos'
 
 /**
  * Alimenta a store do jogo com dados falsos, no lugar do socket.
@@ -17,7 +18,7 @@ export function useDemoGame() {
   useEffect(() => {
     const g = useGame.getState()
     g.resetar()
-    LOG_DEMO.forEach(({ evento, privado }) => g.receberEvento(evento, privado))
+    g.carregarHistorico(LOG_DEMO) // histórico: entra no diário sem disparar animações
     g.setStatus('conectado')
     const socketFalso: Pick<GameSocket, 'enviarAcao'> = {
       enviarAcao: (acao) =>
@@ -37,5 +38,10 @@ export function useDemoGame() {
     }
   }, [estado, fase])
 
-  return { fase, setFase, meuId, setMeuId, poder, setPoder }
+  const disparar = (nome: string) => {
+    const g = GATILHOS[nome]
+    if (g) useGame.getState().receberEvento(g.evento, g.privado)
+  }
+
+  return { fase, setFase, meuId, setMeuId, poder, setPoder, disparar }
 }

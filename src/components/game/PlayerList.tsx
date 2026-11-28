@@ -7,10 +7,11 @@ import { Badge } from '../ui/Badge'
  * (nomear chanceler, investigar, eleição especial, execução).
  */
 export function PlayerList({
-  estado, selecionaveis, onSelecionar,
+  estado, selecionaveis, selecionado, onSelecionar,
 }: {
   estado: EstadoJogadorDTO
   selecionaveis?: JogadorDTO[]
+  selecionado?: UUID | null
   onSelecionar?: (id: UUID) => void
 }) {
   const investigacoes = useGame((s) => s.investigacoes)
@@ -31,10 +32,12 @@ export function PlayerList({
             <button
               type="button"
               disabled={!clicavel}
+              aria-pressed={selecionado === j.id}
               onClick={() => onSelecionar?.(j.id)}
               className={[
                 'flex w-full items-center gap-2 border-3 border-ink px-2 py-2 text-left',
-                clicavel ? 'retro-press cursor-pointer bg-mustard shadow-hard'
+                selecionado === j.id ? 'retro-press cursor-pointer bg-ink text-paper shadow-hard outline-3 outline-offset-2 outline-mustard'
+                  : clicavel ? 'retro-press cursor-pointer bg-mustard shadow-hard'
                   : j.vivo ? 'bg-paper shadow-hard-sm' : 'bg-paper-dark opacity-60',
                 !clicavel && selecionaveis ? 'opacity-50' : '',
               ].join(' ')}

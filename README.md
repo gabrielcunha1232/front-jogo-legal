@@ -73,6 +73,20 @@ Paleta curta e chapada (papel `#f3e9d2`, tinta `#1d1a16`, azul liberal, vermelho
 bordas de 3px, sombras duras deslocadas (`retro-box`, `retro-press`), retícula de pontos no fundo,
 tipografia de cartaz (**Bungee**) + máquina de escrever (**Space Mono**). Tokens em `src/styles/index.css`.
 
+### Movimento
+
+- **Modo foco (`stage/Stage`)**: quando é a sua vez num momento privado (nomear, votar, cartas, veto, poder),
+  a mesa some atrás de um palco listrado e só sobram as cartas.
+- **Coreografia das cartas (`stage/CardChoice`)**: as cartas entram (distribuídas ou deslizando), você toca para
+  escolher, confirma e elas saem animadas (descarte, promulgação, passagem ao chanceler) antes de a ação ir ao servidor.
+  Se o servidor recusar, a mão volta em 2,5 s.
+- **Presidente**: baralho embaralhando (`cards/DeckShuffle`) → 3 cartas distribuídas.
+  **Chanceler**: 2 cartas chegam viradas → "Revelar cartas" → escolher.
+- **Revelações**: envelope do papel secreto, dossiê de investigação e cartas espiadas viram sozinhas (`overlays/`).
+- **Manchetes (`overlays/Headline`)**: eventos públicos viram carimbo de jornal, em fila, sem bloquear cliques.
+- Tudo em `steps()` (animação quadro a quadro) e respeitando *reduzir movimento* do sistema (`game/motion.ts`).
+- Na `/demo`, o seletor **disparar…** aciona cada revelação e manchete na hora.
+
 ## Checklist de integração com o backend
 
 Encontrado na análise do `blefegame`. **Os bugs (1 a 3) impedem qualquer partida de funcionar:**

@@ -1,28 +1,53 @@
+import { useState } from 'react'
 import type { EstadoJogadorDTO } from '../../../api/types'
 import { nomeDe, papeis } from '../../../game/selectors'
 import { useGame } from '../../../store/game'
 import { Button } from '../../ui/Button'
-import { Panel } from '../../ui/Panel'
-import { PolicyHand } from './PolicyHand'
+import { CardBack } from '../cards/CardBack'
+import { PolicyCard } from '../PolicyCard'
+import { CardChoice } from '../stage/CardChoice'
+import { Stage } from '../stage/Stage'
 import { WaitingPanel } from './WaitingPanel'
 
+/** Chanceler: 2 cartas chegam viradas do presidente → "Revelar" → escolhe a que será promulgada. */
 export function ChancellorEnactAction({ estado }: { estado: EstadoJogadorDTO }) {
-  const agir = useGame((s) => s.agir)
-
   if (!papeis(estado).souChanceler) {
-    return <WaitingPanel>{nomeDe(estado, estado.chancelerId)} está escolhendo a política</WaitingPanel>
+    return (
+      <WaitingPanel visual={<div className="flex gap-1"><CardBack tamanho="p" /><CardBack tamanho="p" /></div>}>
+        {nomeDe(estado, estado.chancelerId)} recebeu 2 políticas e está escolhendo
+      </WaitingPanel>
+    )
   }
+  return <ChancellorStage estado={estado} />
+}
+
+function ChancellorStage({ estado }: { estado: EstadoJogadorDTO }) {
+  const agir = useGame((s) => s.agir)
+  const [revelada, setRevelada] = useState(false)
+  const presidente = nomeDe(estado, estado.presidenteId)
 
   return (
-    <Panel titulo="Promulgue uma política" cor="bg-olive text-paper">
-      <p className="mb-3 text-sm">Clique na carta que será promulgada. A outra é descartada.</p>
-      <PolicyHand cartas={estado.minhasCartas} rotulo="promulgar"
-        aoEscolher={(indice) => agir({ tipo: 'PROMULGAR', indice })} />
-      {estado.vetoDisponivel && (
-        <Button className="mt-4" variante="mostarda" onClick={() => agir({ tipo: 'PROPOR_VETO' })}>
-          Propor veto
-        </Button>
+    <Stage
+      titulo="Sessão legislativa"
+      subtitulo={revelada
+        ? <>Escolha a política que será <b>promulgada</b>. A outra vai para o descarte.</>
+        : <><b>{presidente}</b> te enviou 2 políticas, viradas para baixo.</>}
+      rodape={!revelada && (
+        <Button grande variante="mostarda" onClick={() => setRevelada(true)}>Revelar cartas</Button>
       )}
-    </Panel>
+    >
+      <CardChoice
+        faces={estado.minhasCartas.map((c, i) => <PolicyCard key={i} faccao={c} tamanho="g" />)}
+        revelada={revelada}
+        entrada="slide"
+        verbo={() => 'Promulgar esta'}
+        saidaEscolhida="enact"
+        saidaOutras="discard"
+        aoConfirmar={(indice) => agir({ tipo: 'PROMULGAR', indice })}
+        extra={estado.vetoDisponivel && (
+          <Button grande variante="papel" onClick={() => agir({ tipo: 'PROPOR_VETO' })}>Propor veto</Button>
+        )}
+      />
+    </Stage>
   )
 }

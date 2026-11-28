@@ -6,7 +6,10 @@ import { GameLayout } from './GameLayout'
 import { LobbyLayout } from './LobbyLayout'
 import { ErrorToast } from './overlays/ErrorToast'
 import { GameOverModal } from './overlays/GameOverModal'
-import { SpyModal } from './overlays/SpyModal'
+import { Headline } from './overlays/Headline'
+import { InvestigationReveal } from './overlays/InvestigationReveal'
+import { RoleReveal } from './overlays/RoleReveal'
+import { SpyReveal } from './overlays/SpyReveal'
 import { TableHeader } from './TableHeader'
 
 /** Mesa completa. Não sabe de onde vem o estado (socket real ou demo). */
@@ -27,8 +30,11 @@ export function Table({
         : estado.fase === 'AGUARDANDO_JOGADORES' ? <LobbyLayout estado={estado} />
         : <GameLayout estado={estado} />}
 
+      <Headline />
+      <RoleReveal />
+      <InvestigationReveal />
+      <SpyReveal />
       <ErrorToast />
-      <SpyModal />
       <GameOverModal aoSair={aoSair} />
     </div>
   )

@@ -26,8 +26,21 @@
   --shadow-hard: 4px 4px 0 0 var(--color-ink);
   --shadow-hard-lg: 8px 8px 0 0 var(--color-ink);
 
+  /*
+   * Movimento retrô: quase tudo em steps(), como animação quadro a quadro.
+   * Atrasos em cascata (distribuir cartas) vêm de style={{ animationDelay }}.
+   */
   --animate-pop: pop 180ms steps(3) both;
   --animate-blink: blink 1s steps(2) infinite;
+  --animate-shuffle: shuffle 1.1s steps(8) infinite;
+  --animate-deal: deal 420ms steps(6) both;
+  --animate-slide-in: slide-in 520ms steps(7) both;
+  --animate-discard: discard 460ms steps(6) both;
+  --animate-pass: pass 520ms steps(7) both;
+  --animate-enact: enact 520ms steps(7) both;
+  --animate-stamp: stamp 380ms steps(5) both;
+  --animate-stage-in: stage-in 260ms steps(5) both;
+  --animate-float: float 2.4s steps(6) infinite;
 
   @keyframes pop {
     from { transform: translate(4px, 4px); box-shadow: none; }
@@ -35,6 +48,47 @@
   }
   @keyframes blink {
     50% { opacity: 0; }
+  }
+  /* baralho sendo embaralhado: cartas saem para os lados e voltam ao monte */
+  @keyframes shuffle {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    25% { transform: translate(-75%, -8px) rotate(-14deg); }
+    50% { transform: translate(0, -16px) rotate(0); }
+    75% { transform: translate(75%, -8px) rotate(14deg); }
+  }
+  /* carta vindo do monte (de cima) para a mão */
+  @keyframes deal {
+    from { transform: translateY(-140px) rotate(-18deg) scale(0.6); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  /* cartas chegando "de outra pessoa" (do presidente para o chanceler) */
+  @keyframes slide-in {
+    from { transform: translateX(-110vw) rotate(-12deg); }
+    to { transform: none; }
+  }
+  @keyframes discard {
+    to { transform: translateY(180px) rotate(28deg) scale(0.7); opacity: 0; }
+  }
+  @keyframes pass {
+    to { transform: translateX(110vw) rotate(12deg); }
+  }
+  @keyframes enact {
+    to { transform: translateY(-220px) scale(0.4); opacity: 0; }
+  }
+  /* carimbo: chega grande e torto, assenta levemente inclinado */
+  @keyframes stamp {
+    0% { transform: scale(2.6) rotate(-14deg); opacity: 0; }
+    60% { transform: scale(0.94) rotate(-3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+  }
+  /* palco abre como uma persiana de cima para baixo */
+  @keyframes stage-in {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
   }
 }
 
@@ -48,6 +102,38 @@
   transition: transform 60ms steps(1), box-shadow 60ms steps(1);
   &:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--color-ink); }
   &:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: none; }
+}
+
+/* virar carta: o container gira, as duas faces escondem o verso */
+@utility flip-scene { perspective: 900px; }
+@utility flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 480ms steps(8, end);
+}
+@utility flip-virada { transform: rotateY(180deg); }
+@utility flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+@utility flip-face-tras {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* fundo do palco: listras diagonais chapadas sobre tinta */
+@utility stage-bg {
+  background-color: var(--color-ink);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 18px, rgb(255 255 255 / 0.035) 18px 36px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
 
 @layer base {

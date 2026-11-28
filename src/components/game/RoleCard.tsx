@@ -1,37 +1,30 @@
 import { useState } from 'react'
 import type { EstadoJogadorDTO } from '../../api/types'
 import { nomeDe } from '../../game/selectors'
+import { CardBack } from './cards/CardBack'
+import { FlipCard } from './cards/FlipCard'
+import { RoleFace } from './cards/RoleFace'
 
-/** Papel secreto. Fica virado por padrão: ninguém do lado vê sua tela sem querer. */
+/** Papel secreto na lateral. Fica virado por padrão: ninguém do lado vê sua tela sem querer. */
 export function RoleCard({ estado }: { estado: EstadoJogadorDTO }) {
   const [revelado, setRevelado] = useState(false)
   if (!estado.minhaFaccao) return null
 
-  const liberal = estado.minhaFaccao === 'LIBERAL'
-  const papel = estado.souHitler ? 'HITLER' : liberal ? 'LIBERAL' : 'FASCISTA'
-  const cor = !revelado ? 'bg-ink text-paper' : liberal ? 'bg-liberal text-paper' : 'bg-fascista text-paper'
-
   return (
-    <button
-      type="button"
-      onClick={() => setRevelado((r) => !r)}
-      className={`retro-box retro-press w-full cursor-pointer p-4 text-left ${cor}`}
-    >
-      <p className="text-[10px] font-bold uppercase tracking-widest">
-        Papel secreto · {revelado ? 'toque para esconder' : 'toque para revelar'}
-      </p>
-      {revelado ? (
-        <>
-          <p className="mt-1 font-display text-3xl">{papel}</p>
-          {estado.aliadosVisiveis.length > 0 && (
-            <p className="mt-2 text-xs">
-              Fascistas que você conhece: {estado.aliadosVisiveis.map((id) => nomeDe(estado, id)).join(', ')}
-            </p>
-          )}
-        </>
-      ) : (
-        <p className="mt-1 font-display text-3xl tracking-[0.3em]">???</p>
-      )}
+    <button type="button" onClick={() => setRevelado((r) => !r)}
+      className="retro-box retro-press flex w-full cursor-pointer items-center gap-4 bg-paper p-3 text-left">
+      <FlipCard revelada={revelado}
+        verso={<CardBack tamanho="p" />}
+        frente={<RoleFace faccao={estado.minhaFaccao} hitler={estado.souHitler} tamanho="p" />} />
+      <span className="min-w-0">
+        <span className="block font-display text-sm">Papel secreto</span>
+        <span className="block text-xs">{revelado ? 'toque para esconder' : 'toque para espiar'}</span>
+        {revelado && estado.aliadosVisiveis.length > 0 && (
+          <span className="mt-1 block text-xs">
+            Aliados: <b>{estado.aliadosVisiveis.map((id) => nomeDe(estado, id)).join(', ')}</b>
+          </span>
+        )}
+      </span>
     </button>
   )
 }

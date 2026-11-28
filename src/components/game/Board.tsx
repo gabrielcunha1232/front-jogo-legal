@@ -7,7 +7,7 @@ function Casa({ preenchida, cor, rotulo }: { preenchida: boolean; cor: string; r
     <div
       className={[
         'flex h-16 flex-1 items-end justify-center border-3 border-ink p-1 text-center sm:h-20',
-        preenchida ? `${cor} animate-pop` : 'bg-paper',
+        preenchida ? `${cor} animate-stamp` : 'bg-paper',
       ].join(' ')}
     >
       {rotulo && (
